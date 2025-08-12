@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: Anime-app
+  labels:
+    app: Anime
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: Anime
+  template:
+    metadata:
+      labels:
+        app: Anime
+    spec:
+      containers:
+      - name: Anime-container
+        image: Anime-app:latest  # Use local image
+        imagePullPolicy: IfNotPresent
+        ports:
+          - containerPort: 8501
+        envFrom:
+          - secretRef:
+              name: Anime-secrets 
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: Anime-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: Anime
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8501
